@@ -1,11 +1,65 @@
-## Hoe heb ik het toegepast?
-
 ## Hoe heb ik dat aangepakt? 
 Eerst wilde ik graag het fetchen functioneel maken. Daarom heb ik gekeken naar de stappen die ik had gebruikt om data te fetchen en om te zetten naar JSON. Dit stond eerst allemaal in één function.
 
+## Hoe heb ik het toegepast?
+
+
+```javascript
+
+export async function runQuery(url, query){
+
+        let req = fetch(url+"?query="+ encodeURIComponent(query) +"&format=json");
+
+        let response = await req;
+        console.log(response)
+        
+        let data = await response.json();
+        
+        return data;
+}
 ```
+De bovenstaande functie bevat de volgende stappen:
+* Het samenstellen van jouw endpoint dmv. url(endpoint) en query
+* Het awaiten van de promise van de fetch die daarna wordt gedaan
+* Het parsen van de string response naar daadwerkelijke JSON
+* Het returnen van de JSON
+
+Dit zijn 4 stappen en die zijn heel specifiek. Het is naar mijn mening een "impure" function. Als ik nou wel iets wil fetchen maar er iets heel anders mee wil doen? Wat nou als ik na het fetchen iets anders terug wil krijgen dan JSON. Dan moet ik nieuwe functies schrijven waardoor mijn code alles behalve "dry" wordt. Dan ben ik keer op keer aan het herhalen en in functional programming en programming in het algemeen wil je het principe "don't repeat yourself" juist toepassen.
+
+Daarom ben ik stap voor stap gaan kijken hoe ik de stappen kan onderverdelen in functies.
+
+### Stap 1: CreateQuery
+```javascript
+
+function createQuery( url, query){
+    return url+"?query="+ encodeURIComponent(query); 
+}
 
 ```
+
+In de bovenstaande functie tover ik een opgegeven url en query om naar een url waarmee ik de gewenste resultaten kan fetchen. Wat er anders is dan bij de runQuery functie is dat ik in deze functie nog niet het ```=json``` format toevoegt aan de url. Dat kan namelijk in de volgende functie, maar achteraf gezien wil je dit juist gelijk ook in deze functie kunnen doen.
+
+### Stap 2: Fetch
+
+```javascript
+
+function fetchData( query, format){
+    // Format is JSON by default unless otherwise stated
+    return format ? fetch(`${ query }&format=${ format }`) : fetch(`${ query }`);
+}
+
+```
+
+
+
+### Stap 3: Dataresponse
+### Stap 4: toJSON
+
+## Opschonen van data uit de survey
+Ik heb gekozen voor de kolom "welke talen spreek je?". Sommige mensen hadden niets op geschreven, sommige schreven één taal op, sommige mensen schreven meerdere talen op en daaronder vallen mensen die het puntkomma, komma en bijvoorbeeld spatie gescheiden waarden opschrijven. Ook heb je dan nog mensen die de talen gewoon lowercase hebben ingevoerd.
+
+Best wel vuil dus, daarom zag ik het al
+
 
 
 In delen, eerst fuction calls in function calls
