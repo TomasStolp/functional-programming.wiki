@@ -41,6 +41,12 @@ In de bovenstaande functie tover ik een opgegeven url en query om naar een url w
 
 ### Stap 2: Fetch
 
+De fetch function heeft een query nodig als argument en een format waarin je het terug wilt krijgen is optioneel.
+Stel voor dat je alleen een fetch wilt doen naar een URL waarvan ik dacht dat dat nodig was bij het fetchen van mijn gist, dan hoef je wellicht niet ook een format mee te geven.
+Maar als je het wel in ```=json``` terug wilt, kun je dit format opgeven als tweede argument.
+
+In de functie zelf staat dan een ternary operator die kortom zegt "Oké, als er een format is opgegeven, moet je dat format achter de url plakken en anders fetch je puur alleen de opgegeven query.
+
 ```javascript
 
 function fetchData( query, format){
@@ -51,8 +57,8 @@ function fetchData( query, format){
 ```
 
 
-
 ### Stap 3: Dataresponse
+
 ### Stap 4: toJSON
 
 ## Opschonen van data uit de survey
