@@ -10,7 +10,11 @@ Het eerste idee is te breed en lastig te realiseren. Ook maak je als het ware je
 ![weapon-map](https://github.com/TomasS666/functional-programming/blob/master/wiki/wapens-on-map.jpeg)
 
 ### Wat voor data wil ik ontvangen?
-Ik wil allereerst alle wapens op kunnen halen. Daarvoor heb i
+Ik wil allereerst alle wapens op kunnen halen. Daarvoor heb ik in eerste instantie een query gepakt uit de SPARQL-query channel waarmee Ivo alle verschillende materialen van wapens ophaalt.
+
+Maar ik wil graag de titel hebben van alle wapens en of alle soorten wapens en dan hoeveel daarvan zijn.
+
+Met onderstaande query lukt dat aardig, alleen krijg ik nog niet helemaal het gewenste resultaat. Ik krijg namelijk dubbele entries. Ik krijg bv. 300 wapens onder de soort pijlen, maar dan krijg ik nog een keer pijlen met een ander aantal. Dus ik zal nog even moeten fine-tunen.
 
 
 
