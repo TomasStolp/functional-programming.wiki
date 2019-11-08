@@ -1,7 +1,14 @@
-* Wat is het? 
-* Wat doet het?
-* Wat wordt nu het meeste gebruikt en waarom?
-* Wat zijn beweegredenen om functional of object oriented programming.
+### Wat is het? 
+Volgens mij is het 
+
+### Wat wordt nu het meeste gebruikt in Javascript en waarom?
+Javascript is een vrij te interpreteren programmeertaal waarin...
+
+### Wat zijn beweegredenen om functional of object oriented programming?
+Het een is niet perse beter dan het andere. 
+
+## Wanneer OOP en wanneer FP?
+
 
 
 Puur vs impure
