@@ -5,9 +5,12 @@ Volgens mij is het
 Javascript is een vrij te interpreteren programmeertaal waarin...
 
 ### Wat zijn beweegredenen om functional of object oriented programming?
-Het een is niet perse beter dan het andere. 
+Het een is niet perse beter dan het andere.
+
+[Reference: OOP & FP: Pro's and cons](https://medium.com/@darrickmckirnan/object-oriented-programming-oop-functional-programming-what-are-they-the-pros-and-cons-11f98a971e38)
 
 ## Wanneer OOP en wanneer FP?
+
 
 
 
