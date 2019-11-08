@@ -58,6 +58,9 @@ function fetchData( query, format){
 
 
 ### Stap 3: Dataresponse
+Om de fetch af te handelen en kun je dataresponse gebruiken. Deze functie is async omdat ik de fetch wil awaiten in de functie. De functie neemt als argument een fetch (fetch promise). Hij await netjes de data en returnt dan de data.
+
+Naar mijn mening, als ik er niet naast zit, heb ik nu ook een higher-order function gemaakt. Een tweede argument is namelijk optioneel en als tweede argument kun je een functie meegeven. Die functie wordt dan uitgevoerd met de response erin.
 
 ### Stap 4: toJSON
 
