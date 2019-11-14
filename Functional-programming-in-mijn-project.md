@@ -81,3 +81,16 @@ In delen, eerst fuction calls in function calls
 
 - Ejob deelde zijn manier van chainen met mij en toen heb ik alles omgetovert naar functions die promises returnen waardoor je erop door kunt chainen. Dat maakt het ook gelijk veel leesbaarder.
 
+
+**De beschikbaarheid van functies**
+Laurens legde uit dat als je een overkoepelende functie gebruikt die verschillende functies afhandelt
+Laurens explained that if you use only one function to handle the functions listed above,
+    you don't need to import them all. You only need the import the function that handles and awaits all
+    the functions because that function can acces the functions when defined in the same script.
+
+    But! That wasn't entirely my intention to begin with and not entirely functional in my opinion. Because right know, 
+    you can only use the outer function which uses all the inner functions in a very specific way for a specific usecase, while you
+    maybe only want to fetch something (and in a different format). Or only want to clean data.
+
+    That's why I export them all anyway, so I can import them one by one if I need them anyway.
+
