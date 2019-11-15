@@ -65,4 +65,34 @@ ORDER BY DESC(?choCount)
 LIMIT 200
 ```
 
-Nu sla ik de wapencatergorie op in wapenCat. Toen wilde ik graag
+Nu sla ik de functie van het wapen op in wapenCat. Toen wilde ik graag zien of ik ook alle wapensoorten kon ophalen.
+Dat is mij gelukt, maar dat is niet de uiteindelijke categorie die ik heb gebruikt. Dat zijn toch de wapenfuncties geworden omdat het met de terms van wapensoorten te gek werd. Dat kon ik voor nu niet meer overzien. De volgende query haalt alle wapensoorten op:
+
+```sql
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX edm: <http://www.europeana.eu/schemas/edm/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+
+# tel de materiaalsoorten bij wapens
+SELECT  ?type ?subcat (COUNT(?cho) AS ?choCount) WHERE {
+  # selecteer soorten wapens
+  <https://hdl.handle.net/20.500.11840/termmaster12445> skos:narrower * ?type .
+  ?type skos:prefLabel ?subcat .
+
+  # geef objecten van een soort wapen
+  ?cho edm:object ?type .
+
+  # geef het materiaal 
+  ?cho dct:medium ?material .
+  ?cho dc:title ?title.
+  
+  # geef het label van het materiaal
+  ?material skos:prefLabel ?materialLabel .
+}
+ORDER BY DESC(?choCount)
+LIMIT 200
+```
+
