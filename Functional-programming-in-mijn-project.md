@@ -166,6 +166,7 @@ function columnToArray (column) {
 ```
 
 ### Stap 2. Filter out empty values
+Bij deze functie filter ik alle lege values eruit.
 
 ```javascript
 function filterEmptyValues(data){
@@ -173,16 +174,25 @@ function filterEmptyValues(data){
         if(data !== undefined){       
             resolve(data.filter(item => item !== "" ))
         }else{
-            reject(new Error('sorry mate'))
+            reject(new Error('data is undefined'))
         }
     })
 }
 ```
 
 ### Stap 3. Replace and seperate values
+Deze functie heeft wat meer toelichting nodig. De data parameter wilt een array van values krijgen. Dan een regular expression die je er zelf aan mee moet geven en een optionele newValue wat de vervanger wordt voor het opgegeven patroon in de regexp. Op het moment dat je de newValue niet meegeeft is de default newValue een ',' komma. 
+
+Het niet functionele hieraan is dat ik waardes nog tijdelijk opsla in variabelen.
+Eerst had ik alle stappen gechained en genest. Maar dat werd onleesbaar dus daarom ging ik multiline werken zodat de leesbaarheid beter werd, alleen kun je niet iets multiline resolven. Daarom sla ik de uitkomst eerst op in een variabele zodat ik die kan resolven.
+
+Eerst haal ik alle spaties eruit die ik vervang met geen spaties.
+Dan gebruik ik de opgegeven regexp om in mijn geval puntkomma's, komma's etc. te kunnen vervangen met een komma. 
+Vervolgens split ik op dezelfde waarde zodat ik een array van arrays met alle talen.
+
 ```javascript
 
-function replaceAndSeperate(data, regexp, item, newValue = ','){
+function replaceAndSeperate(data, regexp, newValue = ','){
    
     return new Promise((resolve, reject) => {
 
@@ -203,7 +213,7 @@ function replaceAndSeperate(data, regexp, item, newValue = ','){
     
 }
 ```
-Wat hier
+
 
 
 
