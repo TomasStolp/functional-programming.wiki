@@ -135,12 +135,7 @@ async function getData(url, query){
 
 ```javascript
 getData(url, query).then(data =>{
-    // const regexp = new RegExp('°', 'g')
-
-    // // const test = [`352° 15' 56.25'' W`, `53,146770`, `53,146770`, `352° 15' 56.25'' W`]
-    // // console.log(test.filter(entry => !entry.match(regexp)) )
-    // console.log(data.results.bindings.filter(entry => !entry.long.value.match(regexp)) )
-    // return replaceAndSeperate( data, /[]+/g, data.typeLabel.value, 'hoi')
+    console.log(data)
 }) 
 ```
 
