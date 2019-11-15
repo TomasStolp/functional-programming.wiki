@@ -236,16 +236,45 @@ function capatalize(arrays){
 ```
 
 
-
-
-## Functions returning promises
-
 ### Then 
+Eerst was ik erachter na Eyob zijn voorbeeld gezien te hebben dat ik de functions kon chainen met ```javascript .then()``` zoals hieronder:
 
-## Async & Await
+```javascript
 
+const talenData = columnToArray(testData)
+    .then(data => filterEmptyValues(data) )
+    .then(data => replaceAndSeperate(data, /[, ;]+/g, ',') )
+    .then(data => capatalize(data))
+    .then((data) => data.map(item => {
+        return { 
+            talen: item 
+        }
+    }))
+    .then(data => console.log(data))
+    .catch(err => console.log(err));
 
+```
 
-Ejob deelde zijn manier van chainen met mij en toen heb ik alles omgetovert naar functions die promises returnen waardoor je erop door kunt chainen. Dat maakt het ook gelijk veel leesbaarder.
+### Async & Await
+Daarna vertelde Laurens dat ik nog async await kon gebruiken. Dit heb ik uiteindelijk gedaan. Maar met een niet goed genoeg begrip wat de async function per definitie zelf teruggeeft. Die returned namelijk niet de uiteindelijke waarde, maar ook een promise. Toen begreep ik pas dat je alsnog één ```javascript .then() ``` moet inzetten om de uiteindelijke data af te handelen. Dat doe ik hieronder: 
+
+```javascript
+
+ const talenData = async (data) => {
+        let colums = await columnToArray(data)
+        let noEmptyValues = await filterEmptyValues(colums)
+        let cleanedData = await replaceAndSeperate(noEmptyValues, /[,;]+/g, ',')
+        let capatalized = await capatalize(cleanedData)
+        let newData = await capatalized
+
+        console.log(newData)
+        return newData;
+    }
+
+talenData(testData).then(data => {
+    console.log(data)
+}).catch(err => console.log(err));
+
+```
 
 
