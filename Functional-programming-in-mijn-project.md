@@ -214,6 +214,26 @@ function replaceAndSeperate(data, regexp, newValue = ','){
 }
 ```
 
+### Stap 4. Capatalizen alle waarden
+```javascript
+function capatalize(arrays){
+    return new Promise((resolve, reject)=>{
+        if(arrays !== undefined){
+
+            let newData = arrays.map((array) => {
+                return array.map((item) => {
+                    return item.replace(item.charAt(0), item.charAt(0).toUpperCase() ) 
+                }) 
+            })
+
+            resolve(newData)
+        }else{
+            reject(new Error('Value is undefined, need an array'))
+        }
+    })
+}
+```
+
 
 
 
