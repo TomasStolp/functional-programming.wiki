@@ -74,7 +74,7 @@ async function dataResponse( fetch, fn ){
 
 ```
 
-Eerst wordt de await op de fetch gebind aan de response. Ik kan await gebruiken omdat ik een asyn function heb gemaakt door het 
+Eerst wordt de await op de fetch gebind aan de response. Ik kan await gebruiken omdat ik een async function heb gemaakt door het 
 keyword async voor de functie te schrijven. Dit is niets meer dan syntactical sugar om de structuur iets leesbaarder te maken en niet met bij wijze van spreken 10 keer ```javascript .then() ``` te gebruiken.
 
 Daarna bind ik een expressie aan de variabele result. Daarin staat een ternary operator. Dat is eigenlijk gewoon een kortgeschreven if statement. Op het moment dat hetgeen aan de linkerkant van de operator evalueert naar true, dan wordt de eerste waarde na het vraagteken teruggestuurd. Als het evalueert naar false zal de tweede waarde worden teruggestuurd en worden gebind aan de variabele result. In dit geval wil ik weten of 'fn' (de optionele functie) is meegegeven. Zo ja, dan geef ik die functie de response mee van de fetch en await ik die. Zo niet, dan wordt de response teruggestuurd.
@@ -95,8 +95,8 @@ async function toJSON( response ){
 
 ## Functions calls in function calls (toeneembare leesbaarheid)
 
-Ik begon met het in elkaar zetten van de meest slecht leesbare function calls zoals hieronder te zien is.
-Ik was hier een beetje de draad kwijt en wist dat dit niet de manier was, maar hoe ik mijn functies kon chainen was mij weer even een raadsel. Toen liet Eyob zien hoe hij Promises returned en na een recap op Promises van Laurens had ik het weer in de vingers.
+Ik **begon** met het in elkaar zetten van de **meest slecht leesbare function calls** zoals hieronder te zien is.
+Ik was hier een beetje de draad kwijt en wist dat dit niet de manier was, maar hoe ik mijn functies kon chainen was mij weer even een raadsel. 
 
 ```javascript
 
@@ -108,18 +108,18 @@ async function fetchAndconvert(url, query){
 }
 
 ```
-
 Dus ik roep hier functies aan die in een losse module staan. Maar de manier waarop ik call is uitermate slecht leesbaar en niet de manier.
 
-Toen heb ik alle functies in mijn module omgetovert tot asynchronous code. In mijn module staat één overkoepelende functie die
-al mijn functies aanroept. Die hoeft in mijn usecase alleen maar beschikbaar te zijn in het script waarin ik het import.
-Eerst had ik alle functies geimporteerd in mijn script.js. Maar dat is volgens Laurens helemaal niet nodig. 
+Toen liet Eyob zien hoe hij Promises returned en na een recap op Promises van Laurens had ik het weer in de vingers. Ook begrijp ik nu nog beter hoe je custom errors kunt maken.
 
+Toen heb ik alle functies in mijn module omgetovert tot asynchronous code. In mijn module staat één overkoepelende functie die al mijn functies aanroept. Die hoeft in mijn usecase alleen maar beschikbaar te zijn in het script waarin ik het import.
+
+Eerst had ik alle functies geimporteerd in mijn script.js. Maar dat is volgens Laurens helemaal niet nodig. 
 Laurens legde uit dat als je een overkoepelende functie gebruikt die verschillende functies afhandelt die in hetzelfde script staan, je alleen die overkoepelende functie hoeft te importen in een script waar jij het wilt gebruiken. Dan doet die functie nog steeds wat het moet doen omdat die wel in de module toegang heeft tot de andere functies in hetzelfde script.
 
 Dat heb ik uiteindelijk gedaan omdat ik die overkoepelende functie alleen gebruik ik mijn usecase op dit moment. De functies die worden aangeroepen zijn overigens juist heel puur. Maar, dit was niet helemaal mijn intentie en het idee is niet helemaal functional, want als je nu alleen de outer function import kun je ook daadwerkelijk maar één ding en krijg je één soort output als je de juiste data erin stopt. Stel voor dat iemand anders alleen maar iets wilt fetchen, dan kan het niet met de outer function.
 
-Daarom heb ik alle gebruikte functies in de outer function wel geexporteerd. Zodat je deze losse functies ook kunt importeren als het nodig is.
+Daarom heb ik alle gebruikte functies in de outer function wel geëxporteerd. Zodat je deze losse functies ook kunt importeren als het nodig is.
 
 ```javascript
 
@@ -139,12 +139,71 @@ getData(url, query).then(data =>{
 }) 
 ```
 
-Nogmaals: als je dus zelf de losse functies wilt gebruiken kun je die importen en deze functies zelf inzetten.
+**Nogmaals: als je dus zelf de losse functies wilt gebruiken kun je die importen en deze functies zelf inzetten.**
 
 ## Opschonen van data uit de survey
 Ik heb gekozen voor de kolom "welke talen spreek je?". Sommige mensen hadden niets op geschreven, sommige schreven één taal op, sommige mensen schreven meerdere talen op en daaronder vallen mensen die het puntkomma, komma en bijvoorbeeld spatie gescheiden waarden opschrijven. Ook heb je dan nog mensen die de talen gewoon lowercase hebben ingevoerd.
 
 Best wel vuil dus. Ik begon eerst met oplossen van mijn eigen specifieke usecase. Dus alle lege waardes, alle puntkomma's en spaties eruit vissen.
+
+### Stap 1. From column to array
+
+De onderstaande functie doet het volgende. Ik wil graag een kolom ontvangen in de vorm van een string. De waarden moeten newline gescheiden zijn.
+
+Dan return ik een gelijk een promise. Als de opgegeven data undefined is reject ik de promise en maak ik een custom error die op te vangen is met ```javascript .catch(err => console.log(err))```.
+```javascript
+
+function columnToArray (column) {
+    return new Promise((resolve, reject) =>{
+        if(column !== undefined){ 
+            resolve(column.split(/\n/g));
+        }else{
+            reject( new Error("Given data is undefined") )
+        }
+    })
+}
+
+```
+
+### Stap 2. Filter out empty values
+
+```javascript
+function filterEmptyValues(data){
+    return new Promise((resolve, reject)=>{
+        if(data !== undefined){       
+            resolve(data.filter(item => item !== "" ))
+        }else{
+            reject(new Error('sorry mate'))
+        }
+    })
+}
+```
+
+### Stap 3. Replace and seperate values
+```javascript
+
+function replaceAndSeperate(data, regexp, item, newValue = ','){
+   
+    return new Promise((resolve, reject) => {
+
+        if(data !== undefined){
+            console.log(data)
+            let noSpace = data.map(entry => entry.replace(/[ ]/g, ""))
+            console.log(noSpace)
+
+            let transformedData = noSpace.map(entry => {
+                return entry.replace(regexp, newValue).split(newValue)
+            });
+
+            resolve( transformedData );
+        }else{
+            reject(new Error('Given value is undefined'))
+        }
+    })
+    
+}
+```
+Wat hier
 
 
 
@@ -154,9 +213,7 @@ Best wel vuil dus. Ik begon eerst met oplossen van mijn eigen specifieke usecase
 
 ## Async & Await
 
-Daarna ook semi- higher-order-functions
 
-Daarna wilde ik gaan chainen, maar ik wist niet zo goed hoe, na het college over asynchronous had ik weer even een refresher over Promises gehad, begrijp het nu nog beter en weet ondertussen ook hoe je custom errors kunt maken.
 
 Ejob deelde zijn manier van chainen met mij en toen heb ik alles omgetovert naar functions die promises returnen waardoor je erop door kunt chainen. Dat maakt het ook gelijk veel leesbaarder.
 
