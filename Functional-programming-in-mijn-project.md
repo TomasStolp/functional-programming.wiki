@@ -58,39 +58,109 @@ function fetchData( query, format){
 
 
 ### Stap 3: Dataresponse
-Om de fetch af te handelen en kun je dataresponse gebruiken. Deze functie is async omdat ik de fetch wil awaiten in de functie. De functie neemt als argument een fetch (fetch promise). Hij await netjes de data en returnt dan de data.
+Om de fetch af te handelen en kun je dataresponse gebruiken. Deze functie is async omdat ik de fetch wil awaiten in de functie. De functie neemt als argument een fetch (fetch promise). Hij await netjes de data en returnt dan de data. Dit is een higher order function omdat je een optionele "callback" functie kunt meegeven als argument.
+
+```javascript
+
+async function dataResponse( fetch, fn ){
+
+    // Await the given fetch promise 
+    let response = await fetch;
+    let result = fn ? await fn(response) : response;
+    
+    // if callback function is given use it, call it, else just return the response
+    return result;
+}
+
+```
+
+Eerst wordt de await op de fetch gebind aan de response. Ik kan await gebruiken omdat ik een asyn function heb gemaakt door het 
+keyword async voor de functie te schrijven. Dit is niets meer dan syntactical sugar om de structuur iets leesbaarder te maken en niet met bij wijze van spreken 10 keer ```javascript .then() ``` te gebruiken.
+
+Daarna bind ik een expressie aan de variabele result. Daarin staat een ternary operator. Dat is eigenlijk gewoon een kortgeschreven if statement. Op het moment dat hetgeen aan de linkerkant van de operator evalueert naar true, dan wordt de eerste waarde na het vraagteken teruggestuurd. Als het evalueert naar false zal de tweede waarde worden teruggestuurd en worden gebind aan de variabele result. In dit geval wil ik weten of 'fn' (de optionele functie) is meegegeven. Zo ja, dan geef ik die functie de response mee van de fetch en await ik die. Zo niet, dan wordt de response teruggestuurd.
 
 Naar mijn mening, als ik er niet naast zit, heb ik nu ook een higher-order function gemaakt. Een tweede argument is namelijk optioneel en als tweede argument kun je een functie meegeven. Die functie wordt dan uitgevoerd met de response erin.
 
 ### Stap 4: toJSON
+Vervolgens kun je de functie toJSON aanroepen als je dat wilt. "Als je dat wilt" zie ik als iets moois. In dit geval wil ik dat natuurlijk, maar als een andere developer graag deze stap overslaat, kan dat natuurlijk omdat alle stappen allemaal in vrij "pure" functies staan.
+
+```javascript
+async function toJSON( response ){
+    let jsonData = await response;
+    let res = await jsonData.json();
+
+    return res;
+}
+```
+
+## Functions calls in function calls (toeneembare leesbaarheid)
+
+Ik begon met het in elkaar zetten van de meest slecht leesbare function calls zoals hieronder te zien is.
+Ik was hier een beetje de draad kwijt en wist dat dit niet de manier was, maar hoe ik mijn functies kon chainen was mij weer even een raadsel. Toen liet Eyob zien hoe hij Promises returned en na een recap op Promises van Laurens had ik het weer in de vingers.
+
+```javascript
+
+async function fetchAndconvert(url, query){
+    let result = await dataResponse( 
+        fetchData( createQuery(url, query), 'json' ), toJSON
+    );
+    return result;
+}
+
+```
+
+Dus ik roep hier functies aan die in een losse module staan. Maar de manier waarop ik call is uitermate slecht leesbaar en niet de manier.
+
+Toen heb ik alle functies in mijn module omgetovert tot asynchronous code. In mijn module staat één overkoepelende functie die
+al mijn functies aanroept. Die hoeft in mijn usecase alleen maar beschikbaar te zijn in het script waarin ik het import.
+Eerst had ik alle functies geimporteerd in mijn script.js. Maar dat is volgens Laurens helemaal niet nodig. 
+
+Laurens legde uit dat als je een overkoepelende functie gebruikt die verschillende functies afhandelt die in hetzelfde script staan, je alleen die overkoepelende functie hoeft te importen in een script waar jij het wilt gebruiken. Dan doet die functie nog steeds wat het moet doen omdat die wel in de module toegang heeft tot de andere functies in hetzelfde script.
+
+Dat heb ik uiteindelijk gedaan omdat ik die overkoepelende functie alleen gebruik ik mijn usecase op dit moment. De functies die worden aangeroepen zijn overigens juist heel puur. Maar, dit was niet helemaal mijn intentie en het idee is niet helemaal functional, want als je nu alleen de outer function import kun je ook daadwerkelijk maar één ding en krijg je één soort output als je de juiste data erin stopt. Stel voor dat iemand anders alleen maar iets wilt fetchen, dan kan het niet met de outer function.
+
+Daarom heb ik alle gebruikte functies in de outer function wel geexporteerd. Zodat je deze losse functies ook kunt importeren als het nodig is.
+
+```javascript
+
+async function getData(url, query){
+    const newQuery = createQuery(url, query);
+    const fetch = await fetchData(newQuery, 'json');
+    const data = await dataResponse(fetch, toJSON);
+    
+    return data;
+}
+
+```
+
+```javascript
+getData(url, query).then(data =>{
+    // const regexp = new RegExp('°', 'g')
+
+    // // const test = [`352° 15' 56.25'' W`, `53,146770`, `53,146770`, `352° 15' 56.25'' W`]
+    // // console.log(test.filter(entry => !entry.match(regexp)) )
+    // console.log(data.results.bindings.filter(entry => !entry.long.value.match(regexp)) )
+    // return replaceAndSeperate( data, /[]+/g, data.typeLabel.value, 'hoi')
+}) 
+```
 
 ## Opschonen van data uit de survey
 Ik heb gekozen voor de kolom "welke talen spreek je?". Sommige mensen hadden niets op geschreven, sommige schreven één taal op, sommige mensen schreven meerdere talen op en daaronder vallen mensen die het puntkomma, komma en bijvoorbeeld spatie gescheiden waarden opschrijven. Ook heb je dan nog mensen die de talen gewoon lowercase hebben ingevoerd.
 
 Best wel vuil dus, daarom zag ik het al
 
-
-
 In delen, eerst fuction calls in function calls
 
+## Functions returning promises
 
+### Then 
 
-- Daarna ook semi- higher-order-functions
+## Async & Await
 
-- Daarna wilde ik gaan chainen, maar ik wist niet zo goed hoe, na het college over asynchronous had ik weer even een refresher over Promises gehad, begrijp het nu nog beter en weet ondertussen ook hoe je custom errors kunt maken.
+Daarna ook semi- higher-order-functions
 
-- Ejob deelde zijn manier van chainen met mij en toen heb ik alles omgetovert naar functions die promises returnen waardoor je erop door kunt chainen. Dat maakt het ook gelijk veel leesbaarder.
+Daarna wilde ik gaan chainen, maar ik wist niet zo goed hoe, na het college over asynchronous had ik weer even een refresher over Promises gehad, begrijp het nu nog beter en weet ondertussen ook hoe je custom errors kunt maken.
 
+Ejob deelde zijn manier van chainen met mij en toen heb ik alles omgetovert naar functions die promises returnen waardoor je erop door kunt chainen. Dat maakt het ook gelijk veel leesbaarder.
 
-**De beschikbaarheid van functies**
-Laurens legde uit dat als je een overkoepelende functie gebruikt die verschillende functies afhandelt
-Laurens explained that if you use only one function to handle the functions listed above,
-    you don't need to import them all. You only need the import the function that handles and awaits all
-    the functions because that function can acces the functions when defined in the same script.
-
-    But! That wasn't entirely my intention to begin with and not entirely functional in my opinion. Because right know, 
-    you can only use the outer function which uses all the inner functions in a very specific way for a specific usecase, while you
-    maybe only want to fetch something (and in a different format). Or only want to clean data.
-
-    That's why I export them all anyway, so I can import them one by one if I need them anyway.
 
