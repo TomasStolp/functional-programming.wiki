@@ -139,12 +139,14 @@ getData(url, query).then(data =>{
 }) 
 ```
 
+Nogmaals: als je dus zelf de losse functies wilt gebruiken kun je die importen en deze functies zelf inzetten.
+
 ## Opschonen van data uit de survey
 Ik heb gekozen voor de kolom "welke talen spreek je?". Sommige mensen hadden niets op geschreven, sommige schreven één taal op, sommige mensen schreven meerdere talen op en daaronder vallen mensen die het puntkomma, komma en bijvoorbeeld spatie gescheiden waarden opschrijven. Ook heb je dan nog mensen die de talen gewoon lowercase hebben ingevoerd.
 
-Best wel vuil dus, daarom zag ik het al
+Best wel vuil dus. Ik begon eerst met oplossen van mijn eigen specifieke usecase. Dus alle lege waardes, alle puntkomma's en spaties eruit vissen.
 
-In delen, eerst fuction calls in function calls
+
 
 ## Functions returning promises
 
