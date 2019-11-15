@@ -215,6 +215,7 @@ function replaceAndSeperate(data, regexp, newValue = ','){
 ```
 
 ### Stap 4. Capatalizen alle waarden
+In de laatste stap kun je alle waarden capatalizen als je dat zou willen. De functie wilt een array, zorgt er dan voor dat elke value in de array eerst in zijn geheel naar lowercase wordt omgezet en vervolgens pak ik de eerste character en die replace ik voor dezelfde character maar dan .toLowerCase().
 ```javascript
 function capatalize(arrays){
     return new Promise((resolve, reject)=>{
